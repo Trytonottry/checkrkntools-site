@@ -42,33 +42,36 @@ body {
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 70%);
+    linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 72%);
   pointer-events: none;
   z-index: 0;
+  animation: grid-drift 28s linear infinite;
 }
 
 .bg-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(100px);
+  filter: blur(110px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.35;
+  opacity: 0.42;
 }
 
 .glow-1 {
-  width: 500px; height: 500px;
-  background: #1e3a8a;
-  top: -120px; left: -100px;
+  width: 520px; height: 520px;
+  background: #1d4ed8;
+  top: -140px; left: -80px;
+  animation: float-a 18s ease-in-out infinite;
 }
 
 .glow-2 {
-  width: 400px; height: 400px;
+  width: 420px; height: 420px;
   background: #0e7490;
-  top: 40%; right: -120px;
+  top: 38%; right: -140px;
+  animation: float-b 22s ease-in-out infinite;
 }
 
 .container {
@@ -808,6 +811,111 @@ body {
     flex-direction: column;
     gap: 0.6rem;
   }
+  @keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 64px 64px, 64px 64px; }
 }
 
+@keyframes float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, 30px, 0) scale(1.08); }
+}
+
+@keyframes float-b {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-36px, -24px, 0) scale(1.06); }
+}
+
+@keyframes sheen {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.gradient-text {
+  background-size: 200% 100%;
+  animation: sheen 8s linear infinite;
+}
+
+.hero-badge { animation: badge-in 0.8s ease both; }
+
+@keyframes badge-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.hero h1 { animation: badge-in 0.9s 0.08s ease both; }
+
+.hero-lead,
+.hero-actions,
+.hero-meta { animation: badge-in 0.9s 0.16s ease both; }
+
+.btn-primary { position: relative; overflow: hidden; }
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 62%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+
+.btn-primary:hover::after { transform: translateX(120%); }
+
+.feature-card,
+.arch-card,
+.analytics-card,
+.terminal,
+.docker-block { position: relative; }
+
+.feature-card::before,
+.arch-card::before,
+.analytics-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.45), transparent 42%, rgba(129, 140, 248, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.feature-card:hover::before,
+.arch-card:hover::before,
+.analytics-card:hover::before { opacity: 1; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.reveal.visible { opacity: 1; transform: none; }
+
+.feature-card.reveal.visible:hover,
+.arch-card.reveal.visible:hover,
+.analytics-card.reveal.visible:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px -24px rgba(56, 189, 248, 0.45);
+}
+
+.verdicts-table tbody tr { transition: background 0.2s ease; }
+
+.terminal-bar .term-dot.green {
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+  animation: pulse 2.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
 @media (max-width: 480px) {
