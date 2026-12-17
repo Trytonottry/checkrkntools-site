@@ -22,33 +22,26 @@ nav?.querySelectorAll('a').forEach((link) => {
   });
 });
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  },
-  { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealNodes = document.querySelectorAll('.feature-card, .arch-card, .step, .analytics-card, .terminal, .docker-block');
 
-document.querySelectorAll('.feature-card, .arch-card, .step, .analytics-card, .terminal').forEach((el) => {
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(16px)';
-  el.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
-  observer.observe(el);
-});
-
-const style = document.createElement('style');
-style.textContent = `
-  .feature-card.visible,
-  .arch-card.visible,
-  .step.visible,
-  .analytics-card.visible,
-  .terminal.visible {
-    opacity: 1 !important;
-    transform: translateY(0) !important;
-  }
-`;
-document.head.appendChild(style);
+if (reduce) {
+  revealNodes.forEach((el) => el.classList.add('visible'));
+} else {
+  revealNodes.forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = `${(i % 6) * 70}ms`;
+  });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+  );
+  revealNodes.forEach((el) => observer.observe(el));
+}
